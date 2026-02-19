@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Realtime Collaborative Puzzle
 
-## Getting Started
+3x3 sliding puzzle synchronized in realtime over WebSockets. All players connected to the same server see every valid move immediately.
 
-First, run the development server:
+## Setup
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Playing remotely (optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+ngrok http 3000
+```
 
-## Learn More
+## Event contract
 
-To learn more about Next.js, take a look at the following resources:
+All messages use `{ type, payload }`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Client -> Server:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `puzzle:move` with `{ index: number }`
+- `puzzle:reset` with `{}`
 
-## Deploy on Vercel
+Server -> Client:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `puzzle:state` with board, empty index, moves, solved flag, connected users
+- `puzzle:solved` with move count, completion timestamp, and final message
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limitations
+
+- Single global puzzle state
+- No persistence
+- No user identity/rooms
+
+## Future ideas
+
+- Need unit tests (time limitations)
+- Undo button (history tracking)
+- Take turns with other users
+- Puzzle rooms
+- Leaderboard
+- Larger board sizes
+- Presence/cursors
+- Puzzles that assemble images instead of text
